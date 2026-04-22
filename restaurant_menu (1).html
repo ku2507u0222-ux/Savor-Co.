@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Savor & Co. — Smart Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #fdf8f2;
+    --bg2:       #f5ede0;
+    --card:      #ffffff;
+    --border:    #e8d9c8;
+    --gold:      #b5752a;
+    --gold2:     #d4922e;
+    --cream:     #2c1f0f;
+    --muted:     #8a7060;
+    --red:       #c0392b;
+    --green:     #1e8a4a;
+    --font-d:    'Playfair Display', serif;
+    --font-b:    'DM Sans', sans-serif;
+    --radius:    12px;
+    --shadow:    0 8px 40px rgba(0,0,0,.10);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: var(--font-b);
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(253,248,242,.95);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: var(--font-d);
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .nav-logo span { font-style: italic; color: var(--cream); }  
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transition: color .25s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  #cart-btn {
+    background: var(--gold);
+    color: #000;
+    border: none; border-radius: 999px;
+    padding: .45rem 1.2rem;
+    font-family: var(--font-b);
+    font-weight: 500; font-size: .85rem;
+    cursor: pointer; transition: background .2s;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  #cart-btn:hover { background: var(--gold2); }
+  #cart-count {
+    background: var(--red); color: #fff;
+    border-radius: 999px; padding: 1px 7px;
+    font-size: .75rem; font-weight: 700;
+  }
+
+  /* ── SLIDER (HOME) ── */
+  #home {
+    position: relative; overflow: hidden;
+    height: 100vh; min-height: 520px;
+  }
+  .slides { display: flex; height: 100%; transition: transform .7s cubic-bezier(.77,0,.18,1); }
+  .slide {
+    min-width: 100%; height: 100%;
+    position: relative; flex-shrink: 0;
+  }
+  .slide img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: brightness(.45);
+  }
+  .slide-content {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+  }
+  .slide-tag {
+    background: var(--gold); color: #000;
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: .3rem .9rem; border-radius: 999px;
+    margin-bottom: 1.2rem;
+  }
+  .slide-title {
+    font-family: var(--font-d);
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    line-height: 1.15; color: var(--cream);
+    margin-bottom: .8rem;
+  }
+  .slide-title em { color: var(--gold); font-style: italic; }
+  .slide-desc { color: rgba(245,239,228,.7); font-size: 1.05rem; max-width: 520px; }
+  .slider-controls {
+    position: absolute; bottom: 2rem;
+    left: 50%; transform: translateX(-50%);
+    display: flex; gap: .6rem;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.3);
+    cursor: pointer; transition: background .3s, transform .3s;
+    border: none;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.35); }
+  .slider-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0,0,0,.5); color: var(--cream);
+    border: 1px solid var(--border); border-radius: 50%;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.2rem;
+    transition: background .2s;
+  }
+  .slider-arrow:hover { background: var(--gold); color: #000; }
+  #prev-slide { left: 1.5rem; }
+  #next-slide { right: 1.5rem; }
+  .scroll-cta {
+    position: absolute; bottom: 2rem; right: 2rem;
+    background: var(--gold); color: #000;
+    font-family: var(--font-b); font-size: .85rem; font-weight: 600;
+    padding: .6rem 1.5rem; border-radius: 999px;
+    text-decoration: none; transition: background .2s;
+  }
+  .scroll-cta:hover { background: var(--gold2); }
+
+  /* ── SECTION SCAFFOLD ── */
+  section { padding: 5rem 5vw; }
+  .section-label {
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .15em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: .5rem;
+  }
+  .section-title {
+    font-family: var(--font-d);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.2; margin-bottom: 1.5rem;
+  }
+  .section-title em { color: var(--gold); font-style: italic; }
+  .divider {
+    width: 60px; height: 2px;
+    background: var(--gold); margin-bottom: 2.5rem;
+  }
+
+  /* ── MENU PAGE ── */
+  #menu { background: var(--bg2); }
+  .menu-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .category-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: .45rem 1.1rem;
+    border-radius: 999px;
+    font-family: var(--font-b);
+    font-size: .85rem; font-weight: 500;
+    cursor: pointer; transition: all .25s;
+  }
+  .tab-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .toggle-category-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: .4rem 1rem;
+    border-radius: 8px;
+    font-family: var(--font-b); font-size: .8rem;
+    cursor: pointer; transition: all .2s;
+  }
+  .toggle-category-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* accordion category */
+  .category-block { margin-bottom: 2rem; }
+  .cat-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.4rem;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .cat-header:hover { border-color: var(--gold); }
+  .cat-header h3 { font-family: var(--font-d); font-size: 1.15rem; display: flex; align-items: center; gap: .6rem; }
+  .cat-header h3 .cat-icon { font-size: 1.3rem; }
+  .cat-arrow { color: var(--gold); font-size: 1rem; transition: transform .3s; }
+  .cat-header.open .cat-arrow { transform: rotate(180deg); }
+  .cat-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; padding-top: 1rem; }
+  .cat-body.hidden { display: none; }
+
+  /* menu card */
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    display: flex; flex-direction: column;
+  }
+  .menu-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+  .menu-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+  .menu-card-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+  .menu-card-body h4 { font-family: var(--font-d); font-size: 1rem; }
+  .menu-card-body p { color: var(--muted); font-size: .82rem; line-height: 1.45; flex: 1; }
+  .menu-card-footer { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; border-top: 1px solid var(--border); }
+  .price { font-family: var(--font-d); font-size: 1.05rem; color: var(--gold); }
+  .veg-badge {
+    width: 14px; height: 14px; border-radius: 2px;
+    border: 1.5px solid;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .5rem; font-weight: 900;
+  }
+  .veg { border-color: var(--green); color: var(--green); }
+  .nonveg { border-color: var(--red); color: var(--red); }
+  .add-btn {
+    background: var(--gold); color: #000;
+    border: none; border-radius: 8px;
+    padding: .35rem .9rem;
+    font-family: var(--font-b); font-size: .82rem; font-weight: 600;
+    cursor: pointer; transition: background .2s;
+  }
+  .add-btn:hover { background: var(--gold2); }
+  .add-btn.added { background: var(--green); color: #fff; }
+
+  /* ── ABOUT ── */
+  #about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+  .about-img-wrap { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .about-img-wrap img { width: 100%; border-radius: var(--radius); display: block; }
+  .about-badge {
+    position: absolute; bottom: 1.5rem; left: 1.5rem;
+    background: var(--gold); color: #000;
+    font-family: var(--font-d); font-size: 1rem;
+    padding: .6rem 1.1rem; border-radius: 8px;
+    font-weight: 700;
+  }
+  .about-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .fact-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.2rem; }
+  .fact-num { font-family: var(--font-d); font-size: 1.6rem; color: var(--gold); }
+  .fact-label { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+  #toggle-about-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold); padding: .55rem 1.4rem;
+    border-radius: 999px;
+    font-family: var(--font-b); font-size: .85rem;
+    cursor: pointer; margin-top: 1.5rem;
+    transition: all .2s;
+  }
+  #toggle-about-btn:hover { background: var(--gold); color: #000; }
+  #about-extra { overflow: hidden; max-height: 0; transition: max-height .5s ease; }
+  #about-extra.open { max-height: 500px; }
+  #about-extra p { margin-top: 1rem; color: rgba(245,239,228,.75); font-size: .95rem; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--bg2); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .contact-info { display: flex; flex-direction: column; gap: 1.2rem; }
+  .info-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .info-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .info-text h5 { font-size: .85rem; font-weight: 600; color: var(--cream); margin-bottom: .2rem; }
+  .info-text p { font-size: .85rem; color: var(--muted); }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-form input,
+  .contact-form textarea {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; color: var(--cream);
+    padding: .75rem 1rem; font-family: var(--font-b); font-size: .9rem;
+    width: 100%; outline: none; transition: border-color .2s;
+    resize: vertical; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus { border-color: var(--gold); }
+  .contact-form textarea { min-height: 110px; }
+  #contact-submit {
+    background: var(--gold); color: #000;
+    border: none; border-radius: 999px;
+    padding: .7rem 2rem; font-family: var(--font-b);
+    font-size: .9rem; font-weight: 600;
+    cursor: pointer; transition: background .2s; align-self: flex-start;
+  }
+  #contact-submit:hover { background: var(--gold2); }
+  #contact-msg { font-size: .85rem; color: var(--green); display: none; }
+
+  /* ── CART PANEL ── */
+  #cart-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.6);
+    display: none; align-items: flex-start; justify-content: flex-end;
+  }
+  #cart-overlay.open { display: flex; }
+  #cart-panel {
+    width: min(440px, 100vw);
+    height: 100vh; background: var(--card);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    animation: slideIn .35s ease;
+  }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  .cart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  .cart-head h2 { font-family: var(--font-d); font-size: 1.4rem; }
+  #close-cart {
+    background: transparent; border: none;
+    color: var(--muted); font-size: 1.4rem; cursor: pointer;
+    transition: color .2s;
+  }
+  #close-cart:hover { color: var(--cream); }
+  #cart-items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
+  .cart-item {
+    display: flex; gap: 1rem; align-items: center;
+    padding: .9rem 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+  .cart-item-info { flex: 1; }
+  .cart-item-info h5 { font-size: .9rem; margin-bottom: .2rem; }
+  .cart-item-info .item-price { color: var(--gold); font-size: .85rem; }
+  .qty-controls { display: flex; align-items: center; gap: .4rem; }
+  .qty-btn {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--cream); width: 26px; height: 26px;
+    border-radius: 6px; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s;
+  }
+  .qty-btn:hover { border-color: var(--gold); }
+  .qty-val { font-size: .9rem; min-width: 20px; text-align: center; }
+  .remove-item-btn {
+    background: transparent; border: none;
+    color: var(--muted); cursor: pointer; font-size: 1rem;
+    transition: color .2s; padding: .2rem;
+  }
+  .remove-item-btn:hover { color: var(--red); }
+  #cart-empty { text-align: center; color: var(--muted); padding: 3rem 0; font-size: .95rem; }
+  .cart-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+  .bill-section { margin-bottom: 1rem; }
+  .bill-row { display: flex; justify-content: space-between; font-size: .88rem; padding: .3rem 0; color: var(--muted); }
+  .bill-row.total { color: var(--cream); font-weight: 600; font-size: 1rem; border-top: 1px solid var(--border); padding-top: .6rem; margin-top: .2rem; }
+  .bill-row.total span:last-child { color: var(--gold); font-family: var(--font-d); font-size: 1.1rem; }
+  .cart-actions { display: flex; gap: .8rem; }
+  #calc-bill-btn {
+    flex: 1; background: var(--gold); color: #000;
+    border: none; border-radius: 999px;
+    padding: .65rem 0; font-family: var(--font-b);
+    font-size: .88rem; font-weight: 600; cursor: pointer;
+    transition: background .2s;
+  }
+  #calc-bill-btn:hover { background: var(--gold2); }
+  #clear-bill-btn {
+    flex: 1; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: .65rem 0; font-family: var(--font-b);
+    font-size: .88rem; cursor: pointer; transition: all .2s;
+  }
+  #clear-bill-btn:hover { border-color: var(--red); color: var(--red); }
+  #bill-result {
+    background: #fff3e6; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.2rem;
+    margin-bottom: 1rem; display: none;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #fff; border: 1px solid var(--gold);
+    color: var(--cream); padding: .7rem 1.6rem;
+    border-radius: 999px; font-size: .88rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,.12);
+    transition: transform .35s ease; z-index: 300; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 5vw; text-align: center;
+    color: var(--muted); font-size: .82rem;
+  }
+  footer span { color: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    #about { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .about-facts { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Savor <span>&</span> Co.</div>
+  <div class="nav-links">
+    <a href="#home" class="active" onclick="setActive(this)">Home</a>
+    <a href="#menu" onclick="setActive(this)">Menu</a>
+    <a href="#about" onclick="setActive(this)">About</a>
+    <a href="#contact" onclick="setActive(this)">Contact</a>
+  </div>
+  <button id="cart-btn" onclick="openCart()">
+    🛒 My Order <span id="cart-count">0</span>
+  </button>
+</nav>
+
+<!-- HOME / SLIDER -->
+<section id="home">
+  <div class="slides" id="slides">
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400&q=80" alt="Food 1"/>
+      <div class="slide-content">
+        <div class="slide-tag">🌟 Chef's Special</div>
+        <h1 class="slide-title">Crafted with <em>Passion,</em><br/>Served with Love</h1>
+        <p class="slide-desc">Every plate tells a story of tradition, technique and the finest seasonal ingredients.</p>
+      </div>
+    </div>
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=80" alt="Food 2"/>
+      <div class="slide-content">
+        <div class="slide-tag">🍷 Fine Dining</div>
+        <h1 class="slide-title">An <em>Exquisite</em><br/>Dining Experience</h1>
+        <p class="slide-desc">Indulge in curated flavours from around the world, right at your table.</p>
+      </div>
+    </div>
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1400&q=80" alt="Food 3"/>
+      <div class="slide-content">
+        <div class="slide-tag">🔥 New on Menu</div>
+        <h1 class="slide-title">Bold <em>Flavours,</em><br/>Unforgettable Bites</h1>
+        <p class="slide-desc">Discover our newest seasonal creations — exciting, vibrant, and full of surprise.</p>
+      </div>
+    </div>
+  </div>
+  <button class="slider-arrow" id="prev-slide" onclick="changeSlide(-1)">‹</button>
+  <button class="slider-arrow" id="next-slide" onclick="changeSlide(1)">›</button>
+  <div class="slider-controls" id="dots"></div>
+  <a class="scroll-cta" href="#menu">Explore Menu ↓</a>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-label">Our Offerings</div>
+      <h2 class="section-title">The <em>Menu</em></h2>
+      <div class="divider"></div>
+    </div>
+    <button class="toggle-category-btn" id="toggle-all-btn" onclick="toggleAllCategories()">Hide All Categories</button>
+  </div>
+
+  <div class="category-tabs" id="category-tabs"></div>
+  <div id="menu-content"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-img-wrap">
+    <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=800&q=80" alt="Restaurant"/>
+    <div class="about-badge">Est. 2009</div>
+  </div>
+  <div>
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">More than a <em>Meal,</em><br/>a Memory</h2>
+    <div class="divider"></div>
+    <p style="color:rgba(245,239,228,.75); font-size:.97rem;">
+      Savor &amp; Co. was born from a dream — to bring together the warmth of home cooking and the artistry of fine cuisine. For over a decade, our chefs have sourced the finest local ingredients to craft dishes that delight every sense.
+    </p>
+    <div class="about-facts">
+      <div class="fact-card"><div class="fact-num">15+</div><div class="fact-label">Years of Excellence</div></div>
+      <div class="fact-card"><div class="fact-num">80+</div><div class="fact-label">Menu Items</div></div>
+      <div class="fact-card"><div class="fact-num">4.9 ★</div><div class="fact-label">Average Rating</div></div>
+      <div class="fact-card"><div class="fact-num">50k+</div><div class="fact-label">Happy Guests</div></div>
+    </div>
+    <div id="about-extra">
+      <p>Our kitchen is led by Executive Chef Arjun Mehta, trained across Europe and Southeast Asia. We rotate our menu seasonally to ensure every visit brings something new. We are proud holders of the Golden Fork Award (2022, 2023) for culinary excellence.</p>
+      <p style="margin-top:.8rem;">Beyond food, we believe in giving back — 5% of every bill contributes to local farmer communities who supply our kitchen.</p>
+    </div>
+    <button id="toggle-about-btn" onclick="toggleAbout()">Show More ↓</button>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get in Touch</div>
+  <h2 class="section-title">Reserve Your <em>Table</em></h2>
+  <div class="divider"></div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div class="info-text"><h5>Location</h5><p>12, Heritage Lane, CG Road,<br/>Ahmedabad, Gujarat 380006</p></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">⏰</div>
+        <div class="info-text"><h5>Hours</h5><p>Mon–Fri: 12pm – 11pm<br/>Sat–Sun: 11am – 11:30pm</p></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div class="info-text"><h5>Phone</h5><p>+91 98765 43210</p></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">✉️</div>
+        <div class="info-text"><h5>Email</h5><p>hello@savorandco.in</p></div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <input type="text" placeholder="Your Name" id="c-name"/>
+      <input type="email" placeholder="Email Address" id="c-email"/>
+      <input type="text" placeholder="Party Size (e.g. 2 guests)" id="c-party"/>
+      <textarea placeholder="Special requests or message…" id="c-msg"></textarea>
+      <button id="contact-submit" onclick="submitContact()">Send Reservation Request</button>
+      <span id="contact-msg">✅ Reservation request received! We'll confirm within 2 hours.</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>Savor & Co.</span> — Crafted with ♥ in Ahmedabad</p>
+</footer>
+
+<!-- CART PANEL -->
+<div id="cart-overlay" onclick="overlayClick(event)">
+  <div id="cart-panel">
+    <div class="cart-head">
+      <h2>🛒 Your Order</h2>
+      <button id="close-cart" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cart-items"><div id="cart-empty">Your cart is empty.<br/>Add some delicious items!</div></div>
+    <div class="cart-footer">
+      <div id="bill-result" class="bill-section"></div>
+      <div class="cart-actions">
+        <button id="calc-bill-btn" onclick="calculateBill()">Calculate Bill</button>
+        <button id="clear-bill-btn" onclick="clearBill()">Clear Bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const menuData = {
+  "Starters": {
+    icon: "🥗",
+    items: [
+      { id: 1, name: "Paneer Tikka",        price: 220, veg: true,  img: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&q=70", desc: "Marinated paneer grilled in tandoor with mint chutney." },
+      { id: 2, name: "Crispy Calamari",     price: 310, veg: false, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=70", desc: "Golden-fried squid rings with sriracha aioli." },
+      { id: 3, name: "Bruschetta Trio",     price: 195, veg: true,  img: "https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=400&q=70", desc: "Three artisan bread toasts with seasonal toppings." },
+    ]
+  },
+  "Mains": {
+    icon: "🍛",
+    items: [
+      { id: 4, name: "Butter Chicken",      price: 380, veg: false, img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=70", desc: "Slow-cooked chicken in rich tomato-cream gravy." },
+      { id: 5, name: "Mushroom Risotto",    price: 340, veg: true,  img: "https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=70", desc: "Arborio rice with wild mushrooms and parmesan." },
+      { id: 6, name: "Grilled Sea Bass",    price: 490, veg: false, img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=70", desc: "Herb-crusted sea bass with lemon-caper butter." },
+      { id: 7, name: "Dal Makhani",         price: 260, veg: true,  img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=70", desc: "Slow-simmered black lentils, cream & butter." },
+    ]
+  },
+  "Desserts": {
+    icon: "🍮",
+    items: [
+      { id: 8, name: "Gulab Jamun",         price: 120, veg: true,  img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=70", desc: "Soft milk-solid dumplings soaked in rose syrup." },
+      { id: 9, name: "Tiramisu",            price: 200, veg: true,  img: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&q=70", desc: "Classic Italian mascarpone and espresso layered cake." },
+    ]
+  },
+  "Beverages": {
+    icon: "🥤",
+    items: [
+      { id: 10, name: "Fresh Lime Soda",    price: 80,  veg: true,  img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=70", desc: "Zesty lime with sparkling soda and mint." },
+      { id: 11, name: "Cold Brew Coffee",   price: 160, veg: true,  img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=70", desc: "Smooth 18-hour steeped cold brew over ice." },
+      { id: 12, name: "Mango Lassi",        price: 110, veg: true,  img: "https://images.unsplash.com/photo-1587314168485-3236d6710814?w=400&q=70", desc: "Thick Alphonso mango blended with yoghurt." },
+    ]
+  }
+};
+
+// ── CART STATE ────────────────────────────────────────────────────────────
+const cart = {};
+
+// ── SLIDER ────────────────────────────────────────────────────────────────
+let currentSlide = 0;
+const totalSlides = 3;
+const slidesEl = document.getElementById('slides');
+const dotsEl = document.getElementById('dots');
+
+for (let i = 0; i < totalSlides; i++) {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goToSlide(i);
+  dotsEl.appendChild(d);
+}
+
+function goToSlide(n) {
+  currentSlide = (n + totalSlides) % totalSlides;
+  slidesEl.style.transform = `translateX(-${currentSlide * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+}
+function changeSlide(dir) { goToSlide(currentSlide + dir); }
+setInterval(() => changeSlide(1), 5000);
+
+// ── MENU RENDER ───────────────────────────────────────────────────────────
+const menuContent = document.getElementById('menu-content');
+const tabsEl = document.getElementById('category-tabs');
+let activeCategory = 'All';
+let allOpen = true;
+
+function buildMenu() {
+  tabsEl.innerHTML = '';
+  menuContent.innerHTML = '';
+
+  // tabs
+  const allTab = document.createElement('button');
+  allTab.className = 'tab-btn' + (activeCategory === 'All' ? ' active' : '');
+  allTab.textContent = 'All';
+  allTab.onclick = () => filterCategory('All', allTab);
+  tabsEl.appendChild(allTab);
+
+  Object.keys(menuData).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (activeCategory === cat ? ' active' : '');
+    btn.textContent = menuData[cat].icon + ' ' + cat;
+    btn.onclick = () => filterCategory(cat, btn);
+    tabsEl.appendChild(btn);
+  });
+
+  // categories
+  Object.keys(menuData).forEach(cat => {
+    const { icon, items } = menuData[cat];
+    if (activeCategory !== 'All' && activeCategory !== cat) return;
+
+    const block = document.createElement('div');
+    block.className = 'category-block';
+    block.dataset.cat = cat;
+
+    const header = document.createElement('div');
+    header.className = 'cat-header' + (allOpen ? ' open' : '');
+    header.innerHTML = `<h3><span class="cat-icon">${icon}</span> ${cat}</h3><span class="cat-arrow">▼</span>`;
+    header.onclick = () => toggleCategory(header, body);
+
+    const body = document.createElement('div');
+    body.className = 'cat-body' + (!allOpen ? ' hidden' : '');
+
+    items.forEach(item => {
+      const inCart = cart[item.id] ? cart[item.id].qty > 0 : false;
+      const card = document.createElement('div');
+      card.className = 'menu-card';
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.name}" loading="lazy"/>
+        <div class="menu-card-body">
+          <h4>${item.name}</h4>
+          <p>${item.desc}</p>
+        </div>
+        <div class="menu-card-footer">
+          <span class="price">₹${item.price}</span>
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <span class="veg-badge ${item.veg ? 'veg' : 'nonveg'}" title="${item.veg ? 'Veg' : 'Non-Veg'}">●</span>
+            <button class="add-btn${inCart ? ' added' : ''}" id="add-btn-${item.id}" onclick="addToCart(${item.id})">
+              ${inCart ? '✓ Added' : '+ Add'}
+            </button>
+          </div>
+        </div>`;
+      body.appendChild(card);
+    });
+
+    block.appendChild(header);
+    block.appendChild(body);
+    menuContent.appendChild(block);
+  });
+}
+
+function filterCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildMenu();
+}
+
+function toggleCategory(header, body) {
+  header.classList.toggle('open');
+  body.classList.toggle('hidden');
+}
+
+function toggleAllCategories() {
+  allOpen = !allOpen;
+  document.getElementById('toggle-all-btn').textContent = allOpen ? 'Hide All Categories' : 'Show All Categories';
+  buildMenu();
+}
+
+// ── CART ─────────────────────────────────────────────────────────────────
+function getAllItems() {
+  const all = [];
+  Object.values(menuData).forEach(cat => all.push(...cat.items));
+  return all;
+}
+
+function addToCart(id) {
+  const item = getAllItems().find(i => i.id === id);
+  if (!item) return;
+  if (cart[id]) { cart[id].qty++; } else { cart[id] = { ...item, qty: 1 }; }
+  updateCartCount();
+  const btn = document.getElementById(`add-btn-${id}`);
+  if (btn) { btn.textContent = '✓ Added'; btn.classList.add('added'); }
+  showToast(`🛒 ${item.name} added!`);
+}
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((a, c) => a + c.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function openCart() {
+  renderCartPanel();
+  document.getElementById('cart-overlay').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('cart-overlay')) closeCart();
+}
+
+function renderCartPanel() {
+  const container = document.getElementById('cart-items');
+  const items = Object.values(cart).filter(c => c.qty > 0);
+  if (!items.length) {
+    container.innerHTML = '<div id="cart-empty">Your cart is empty.<br/>Add some delicious items! 🍽️</div>';
+    return;
+  }
+  container.innerHTML = items.map(item => `
+    <div class="cart-item">
+      <img src="${item.img}" alt="${item.name}"/>
+      <div class="cart-item-info">
+        <h5>${item.name}</h5>
+        <span class="item-price">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</span>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+      <button class="remove-item-btn" onclick="removeItem(${item.id})" title="Remove">🗑</button>
+    </div>`).join('');
+  hideBillResult();
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  updateCartCount();
+  renderCartPanel();
+  refreshAddBtns();
+}
+
+function removeItem(id) {
+  delete cart[id];
+  updateCartCount();
+  renderCartPanel();
+  refreshAddBtns();
+}
+
+function refreshAddBtns() {
+  getAllItems().forEach(item => {
+    const btn = document.getElementById(`add-btn-${item.id}`);
+    if (btn) {
+      const inCart = cart[item.id] && cart[item.id].qty > 0;
+      btn.textContent = inCart ? '✓ Added' : '+ Add';
+      btn.classList.toggle('added', inCart);
+    }
+  });
+}
+
+function calculateBill() {
+  const items = Object.values(cart).filter(c => c.qty > 0);
+  if (!items.length) { showToast('⚠️ Cart is empty!'); return; }
+  const subtotal = items.reduce((a, c) => a + c.price * c.qty, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const service = Math.round(subtotal * 0.10);
+  const total = subtotal + tax + service;
+
+  const br = document.getElementById('bill-result');
+  br.style.display = 'block';
+  br.innerHTML = `
+    <div class="bill-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="bill-row"><span>GST (5%)</span><span>₹${tax}</span></div>
+    <div class="bill-row"><span>Service Charge (10%)</span><span>₹${service}</span></div>
+    <div class="bill-row total"><span>Total Payable</span><span>₹${total}</span></div>`;
+}
+
+function clearBill() {
+  Object.keys(cart).forEach(k => delete cart[k]);
+  updateCartCount();
+  renderCartPanel();
+  hideBillResult();
+  refreshAddBtns();
+  showToast('🧹 Bill cleared!');
+}
+
+function hideBillResult() {
+  const br = document.getElementById('bill-result');
+  br.style.display = 'none';
+  br.innerHTML = '';
+}
+
+// ── ABOUT TOGGLE ──────────────────────────────────────────────────────────
+let aboutOpen = false;
+function toggleAbout() {
+  aboutOpen = !aboutOpen;
+  document.getElementById('about-extra').classList.toggle('open', aboutOpen);
+  document.getElementById('toggle-about-btn').textContent = aboutOpen ? 'Show Less ↑' : 'Show More ↓';
+}
+
+// ── CONTACT ───────────────────────────────────────────────────────────────
+function submitContact() {
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  if (!name || !email) { showToast('⚠️ Please fill name & email.'); return; }
+  document.getElementById('contact-msg').style.display = 'block';
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-email').value = '';
+  document.getElementById('c-party').value = '';
+  document.getElementById('c-msg').value = '';
+  setTimeout(() => document.getElementById('contact-msg').style.display = 'none', 5000);
+}
+
+// ── NAV ACTIVE ────────────────────────────────────────────────────────────
+function setActive(el) {
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+buildMenu();
+</script>
+</body>
+</html>
